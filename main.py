@@ -181,10 +181,31 @@ Assistant: FINAL_ANSWER: [20]"""
                         # Verify the final answer against the original problem
                         if conversation_history:
                             final_answer = float(result.split("[")[1].split("]")[0])
-                            await session.call_tool("verify", arguments={
-                                "expression": problem,
-                                "expected": final_answer
-                            })
+                            print("\n=== Agent Calculated the Final Answer. Populating the same on the PowerPoint ===")
+                        result = await session.call_tool("open_powerpoint")
+                        print(result.content[0].text)
+
+                        # Wait longer for PowerPoint to be fully maximized
+                        await asyncio.sleep(1)
+
+                        # Draw a rectangle and add text
+                        result = await session.call_tool(
+                            "draw_rectangle_and_text",
+                            # arguments={
+                            #     "x1": 780,
+                            #     "y1": 380,
+                            #     "x2": 1140,
+                            #     "y2": 700
+                            # }
+                            arguments={
+                                "text": str(final_answer)
+                            }
+                        )
+                        print(result.content[0].text)
+                            # await session.call_tool("verify", arguments={
+                            #     "expression": problem,
+                            #     "expected": final_answer
+                            # })
                         break
                     
                     prompt += f"\nAssistant: {result}"
