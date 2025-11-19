@@ -136,7 +136,7 @@ Assistant: FUNCTION_CALL: verify|(2 + 3) * 4|20
 User: Verified correct.
 Assistant: FINAL_ANSWER: [20]"""
 
-                problem = "(23 + 7) * (15 - 8)"
+                problem = "((8*9) + (2*3))/1.34"
                 console.print(Panel(f"Problem: {problem}", border_style="cyan"))
 
                 # Initialize conversation
@@ -178,10 +178,14 @@ Assistant: FINAL_ANSWER: [20]"""
                             prompt += f"\nUser: Verified. Next step?"
                             
                     elif result.startswith("FINAL_ANSWER:"):
+                        # Extract final answer from the result
+                        final_answer = float(result.split("[")[1].split("]")[0])
+                        print("\n=== Agent Calculated the Final Answer. Populating the same on the PowerPoint ===")
+                        
                         # Verify the final answer against the original problem
                         if conversation_history:
-                            final_answer = float(result.split("[")[1].split("]")[0])
-                            print("\n=== Agent Calculated the Final Answer. Populating the same on the PowerPoint ===")
+                            pass  # Could add verification logic here if needed
+                        
                         result = await session.call_tool("open_powerpoint")
                         print(result.content[0].text)
 
@@ -191,17 +195,11 @@ Assistant: FINAL_ANSWER: [20]"""
                         # Draw a rectangle and add text
                         result = await session.call_tool(
                             "draw_rectangle_and_text",
-                            # arguments={
-                            #     "x1": 780,
-                            #     "y1": 380,
-                            #     "x2": 1140,
-                            #     "y2": 700
-                            # }
                             arguments={
                                 "text": str(final_answer)
                             }
                         )
-                        print(result.content[0].text)
+                        # print(result.content[0].text)
                             # await session.call_tool("verify", arguments={
                             #     "expression": problem,
                             #     "expected": final_answer
